@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/protocol",
+    "node",
+    "server"
+]
+
+[workspace.dependencies]
+serde = { version = "1", default-features = false, features = ["derive"] }
