@@ -15,7 +15,7 @@ use embassy_sync::channel::Channel;
 use panic_probe as _;
 
 use crate::hardware::{LedHardware, led_task};
-use crate::network::{NetworkHardware, NetworkInfo};
+use crate::network::{NetworkHardware, NetworkInfo, TcpInfo};
 use device_protocol::Command;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 
@@ -42,6 +42,11 @@ async fn main(spawner: Spawner) {
         wifi_password: env!("WIFI_PASSWORD"),
     };
 
+    let tcp_info = TcpInfo {
+        server_address: env!("SERVER_ADDRESS"),
+        server_port: 4242,
+    };
+
     let network_pins = NetworkHardware {
         pwr_pin: p.PIN_23,
         cs_pin: p.PIN_25,
@@ -51,7 +56,7 @@ async fn main(spawner: Spawner) {
         dma: p.DMA_CH1,
     };
     let net_stack = initialize_tcp(&spawner, network_info, network_pins).await;
-    spawner.spawn(tcp_client_task(net_stack).unwrap());
+    spawner.spawn(tcp_client_task(net_stack, tcp_info).unwrap());
 
     let led_hardware = LedHardware {
         pin_1: p.PIN_16,

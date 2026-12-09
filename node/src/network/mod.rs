@@ -1,4 +1,5 @@
 use crate::{Irqs, SHARED_CHANNEL};
+use core::str::FromStr;
 use cyw43::{JoinOptions, aligned_bytes};
 use cyw43_pio::{DEFAULT_CLOCK_DIVIDER, PioSpi};
 use defmt::*;
@@ -15,7 +16,7 @@ use embassy_rp::dma;
 use embassy_rp::gpio::{Level, Output};
 use embassy_rp::peripherals::{DMA_CH1, PIN_23, PIN_24, PIN_25, PIN_29, PIO1};
 use embassy_rp::pio::Pio;
-use embedded_io_async::{Read, Write};
+use embedded_io_async::Write;
 use panic_probe as _;
 use postcard::from_bytes;
 use postcard::heapless_v0_9::{heapless::Vec, to_vec};
@@ -123,30 +124,52 @@ pub async fn initialize_tcp(
 //TODO make payload size dynamic
 const PAYLOAD_SIZE: usize = 7;
 
+pub struct TcpInfo<'a> {
+    pub server_address: &'a str,
+    pub server_port: u16,
+}
+
 #[embassy_executor::task]
-pub async fn tcp_client_task(stack: Stack<'static>) {
+pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) {
     let channel_sender = SHARED_CHANNEL.sender();
     let mut rx_buffer = [0; 4096];
     let mut tx_buffer = [0; 4096];
     let mut buf = [0; PAYLOAD_SIZE];
 
     let mut listener = TcpSocket::new(stack, &mut rx_buffer, &mut tx_buffer);
-    let port = 55555;
-    let server = IpEndpoint::new(IpAddress::v4(10, 0, 0, 50), port);
+    let server = IpEndpoint::new(
+        IpAddress::from_str(tcp_info.server_address).unwrap(),
+        tcp_info.server_port,
+    );
     match listener.connect(server).await {
         Ok(_) => {
-            info!("Listening on TCP: {}...", port);
-            let client_message = ClientMessage::Connected { led_count: 50 };
+            info!(
+                "Listening on TCP: {}:{}",
+                tcp_info.server_address, tcp_info.server_port
+            );
+            // TODO dynamic led count and decouple from tcp client
+            let client_message = ClientMessage::Connected { led_count: 100 };
             let encoded: Vec<u8, PAYLOAD_SIZE> = to_vec(&client_message).unwrap();
             listener.write_all(&encoded).await.unwrap();
 
             loop {
-                let bytes = listener.read(&mut buf).await.unwrap();
-                let server_message: ServerMessage = from_bytes(&buf).unwrap();
-                match server_message {
-                    ServerMessage::Execute { id, command } => {
-                        info!("received command {}", id);
-                        channel_sender.send(command).await;
+                match listener.read(&mut buf).await {
+                    Ok(0) => {
+                        info!("Server disconnected");
+                        break;
+                    }
+                    Ok(_) => {
+                        let server_message: ServerMessage = from_bytes(&buf).unwrap();
+                        match server_message {
+                            ServerMessage::Execute { id, command } => {
+                                info!("received command {}", id);
+                                channel_sender.send(command).await;
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        error!("{}", e);
+                        break;
                     }
                 }
             }

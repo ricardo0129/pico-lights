@@ -7,8 +7,10 @@ fn main() {
     // Custom build args
     let wifi_network = env::var("WIFI_NETWORK").unwrap();
     let wifi_password = env::var("WIFI_PASSWORD").unwrap();
+    let server_address = env::var("SERVER_ADDRESS").unwrap();
     println!("cargo:rustc-env=WIFI_NETWORK={}", wifi_network.trim());
     println!("cargo:rustc-env=WIFI_PASSWORD={}", wifi_password.trim());
+    println!("cargo:rustc-env=SERVER_ADDRESS={}", server_address.trim());
 
     // Embedded boiler plate
     let out = &PathBuf::from(env::var_os("OUT_DIR").unwrap());

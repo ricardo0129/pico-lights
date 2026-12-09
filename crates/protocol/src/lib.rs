@@ -5,19 +5,13 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub enum ClientMessage {
-    Connected {  led_count: u32 },
-    CommandResponse {
-        id: u32,
-        success: bool
-    }
+    Connected { led_count: u32 },
+    CommandResponse { id: u32, success: bool },
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub enum ServerMessage {
-    Execute {
-        id: u32,
-        command: Command
-    }
+    Execute { id: u32, command: Command },
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
