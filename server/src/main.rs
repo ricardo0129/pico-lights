@@ -7,7 +7,7 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::thread;
-use tracing::{error, info};
+use tracing::{debug, error, info};
 
 pub mod effects;
 
@@ -99,7 +99,7 @@ fn home_assistant_handler(mut stream: std::net::TcpStream, server_state: Arc<Mut
     }
 }
 
-use crate::effects::{Color, UpdateInfo};
+use crate::effects::{Color, UpdateInfo, color_wheel_transform};
 
 fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerState>>) {
     info!("Recieved connection");
@@ -132,21 +132,24 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
                 command: Command::TurnOn,
             };
             let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();
+            debug!("sending: {} buffer: {:?}", encoded.len(), encoded);
             stream.write_all(&encoded).unwrap();
 
-            for i in 0..led_count {
+            color_wheel_transform(&mut colors, &update_info);
+
+            for (i, color) in colors.iter().enumerate() {
                 let server_message = ServerMessage::Execute {
                     //TODO generate command ids
                     id: 12,
                     command: Command::SetLed {
                         id: i as u8,
-                        //TODO add some dynamic patterns
-                        r: 12,
-                        g: 111,
-                        b: 1,
+                        r: color.r,
+                        g: color.g,
+                        b: color.b,
                     },
                 };
                 let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();
+                debug!("sending: {} buffer: {:?}", encoded.len(), encoded);
                 stream.write_all(&encoded).unwrap();
             }
 

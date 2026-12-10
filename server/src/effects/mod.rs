@@ -42,4 +42,9 @@ fn wheel(mut wheel_pos: u8) -> Color {
     }
 }
 
-pub fn color_wheel_transform(colors: &mut Vec<Color>, update_info: &UpdateInfo) {}
+pub fn color_wheel_transform(colors: &mut Vec<Color>, update_info: &UpdateInfo) {
+    colors
+        .iter_mut()
+        .enumerate()
+        .for_each(|(i, color)| *color = wheel(((i as u16 + update_info.tick) % 255) as u8));
+}

@@ -122,11 +122,27 @@ pub async fn initialize_tcp(
 }
 
 //TODO make payload size dynamic
-const PAYLOAD_SIZE: usize = 7;
+const PAYLOAD_SIZE: usize = 32;
 
 pub struct TcpInfo<'a> {
     pub server_address: &'a str,
     pub server_port: u16,
+}
+
+use embedded_io_async::Read;
+use postcard::take_from_bytes;
+
+pub fn read_from_stream(buf: &mut [u8]) -> (usize, Option<ServerMessage>) {
+    info!("before {}", buf.len());
+    let (message, byte_slice): (ServerMessage, &[u8]) = match take_from_bytes(buf) {
+        Ok(v) => v,
+        Err(e) => {
+            info!("{}", buf);
+            return (0, None);
+        }
+    };
+    info!("after {}", buf.len());
+    (buf.len() - byte_slice.len(), Some(message))
 }
 
 #[embassy_executor::task]
@@ -135,6 +151,7 @@ pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) 
     let mut rx_buffer = [0; 4096];
     let mut tx_buffer = [0; 4096];
     let mut buf = [0; PAYLOAD_SIZE];
+    let mut buf_pointer = 0;
 
     let mut listener = TcpSocket::new(stack, &mut rx_buffer, &mut tx_buffer);
     let server = IpEndpoint::new(
@@ -153,23 +170,37 @@ pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) 
             listener.write_all(&encoded).await.unwrap();
 
             loop {
-                match listener.read(&mut buf).await {
+                info!("Reading");
+                match listener.read(&mut buf[buf_pointer..]).await {
                     Ok(0) => {
-                        info!("Server disconnected");
+                        info!("Disconnected TCP");
                         break;
                     }
-                    Ok(_) => {
-                        let server_message: ServerMessage = from_bytes(&buf).unwrap();
-                        match server_message {
-                            ServerMessage::Execute { id, command } => {
-                                info!("received command {}", id);
-                                channel_sender.send(command).await;
-                            }
+                    Ok(n) => {
+                        buf_pointer += n;
+                    }
+                    Err(_) => {
+                        error!("error reading from socket");
+                    }
+                };
+                let (server_message, left_over_slice): (ServerMessage, &[u8]) =
+                    match take_from_bytes(&buf) {
+                        Ok(v) => v,
+                        Err(e) => {
+                            error!("Partial read");
+                            continue;
                         }
-                    }
-                    Err(e) => {
-                        error!("{}", e);
-                        break;
+                    };
+                let bytes_read = buf.len() - left_over_slice.len();
+                info!("read {} bytes", bytes_read);
+                //TODO make reads more efficient. Currently shifts happen on every read
+                buf.rotate_left(bytes_read);
+                buf_pointer -= bytes_read;
+
+                match server_message {
+                    ServerMessage::Execute { id, command } => {
+                        info!("Executing command id: {}", id);
+                        channel_sender.send(command).await;
                     }
                 }
             }
