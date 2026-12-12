@@ -94,6 +94,8 @@ pub async fn led_task(led_hardware: LedHardware<'static>) {
             }
             Command::TurnOff => {
                 info!("Turning off lights");
+                w.reset().unwrap();
+                w.update().await.unwrap();
             }
             Command::SetLed { id, r, g, b } => {
                 debug!("Setting {} to {},{},{}", id, r, g, b);
