@@ -142,7 +142,7 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
                     //TODO generate command ids
                     id: 12,
                     command: Command::SetLed {
-                        id: i as u8,
+                        position: i as u16,
                         r: color.r,
                         g: color.g,
                         b: color.b,

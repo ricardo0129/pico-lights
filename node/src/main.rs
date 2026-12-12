@@ -4,20 +4,18 @@
 
 pub mod hardware;
 pub mod network;
+use crate::hardware::{LedHardware, tasks::led_task};
+use crate::network::{NetworkHardware, NetworkInfo, TcpInfo};
 use defmt::*;
 use defmt_rtt as _;
+use device_protocol::Command;
 use embassy_executor::Spawner;
 use embassy_rp::peripherals::{DMA_CH0, DMA_CH1, PIO0, PIO1};
 use embassy_rp::pio::InterruptHandler;
 use embassy_rp::{bind_interrupts, dma};
-
+use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 use panic_probe as _;
-
-use crate::hardware::{LedHardware, led_task};
-use crate::network::{NetworkHardware, NetworkInfo, TcpInfo};
-use device_protocol::Command;
-use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 
 bind_interrupts!(struct Irqs {
     PIO0_IRQ_0 => InterruptHandler<PIO0>;
@@ -27,7 +25,7 @@ bind_interrupts!(struct Irqs {
 
 static SHARED_CHANNEL: Channel<CriticalSectionRawMutex, Command, 3> = Channel::new();
 
-use crate::network::{initialize_tcp, tcp_client_task};
+use crate::network::{initialize_tcp, tasks::tcp_client_task};
 
 #[embassy_executor::main(
     executor = "embassy_rp::executor::Executor",
@@ -59,7 +57,7 @@ async fn main(spawner: Spawner) {
     spawner.spawn(tcp_client_task(net_stack, tcp_info).unwrap());
 
     let led_hardware = LedHardware {
-        pin_1: p.PIN_16,
+        led_data_pin: p.PIN_16,
         pio: p.PIO0,
         dma: p.DMA_CH0,
     };

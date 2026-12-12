@@ -16,7 +16,7 @@ pub enum ServerMessage {
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub enum Command {
-    SetLed { id: u8, r: u8, g: u8, b: u8 },
+    SetLed { position: u16, r: u8, g: u8, b: u8 },
     Update,
     TurnOn,
     TurnOff,
