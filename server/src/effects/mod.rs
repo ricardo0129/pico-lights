@@ -46,5 +46,5 @@ pub fn color_wheel_transform(colors: &mut Vec<Color>, update_info: &UpdateInfo) 
     colors
         .iter_mut()
         .enumerate()
-        .for_each(|(i, color)| *color = wheel(((i as u16 + update_info.tick) % 255) as u8));
+        .for_each(|(i, color)| *color = wheel(((i as u16 + update_info.tick) % 256) as u8));
 }

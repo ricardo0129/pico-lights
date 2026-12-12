@@ -3,6 +3,10 @@ name = "node"
 version = "0.1.0"
 edition.workspace = true
 
+[features]
+rp2040 = ["embassy-rp/rp2040"]
+rp2350 = ["embassy-rp/rp235xa"]
+
 [dependencies]
 cyw43 = { version = "0.7.0", features = ["defmt", "firmware-logs"] }
 cyw43-pio = { version = "0.10.0", features = ["defmt"] }
@@ -16,7 +20,7 @@ embassy-embedded-hal = { version = "0.6.0", features = ["defmt"] }
 embassy-executor = { version = "0.10.0", features = ["defmt"] }
 embassy-sync = { version = "0.8.0", features = ["defmt"] }
 embassy-time = { version = "0.5.1", features = ["defmt", "defmt-timestamp-uptime"] }
-embassy-rp = { version = "0.10.0", features = ["rp235xa", "defmt", "unstable-pac", "time-driver", "critical-section-impl", "binary-info", "executor-thread", "executor-interrupt"] }
+embassy-rp = { version = "0.10.0", features = ["defmt", "unstable-pac", "time-driver", "critical-section-impl", "executor-thread", "executor-interrupt"] }
 embassy-net = { version = "0.9.1", features = ["defmt", "tcp", "udp", "dhcpv4", "medium-ethernet", "dns" ] }
 embassy-futures = { version = "0.1.2", }
 embedded-hal-1 = { package = "embedded-hal", version = "1.0" }
@@ -30,9 +34,3 @@ postcard = { version = "1.0", features = ["heapless-v0_9"] }
 static_cell = "2.1"
 smart-leds = "*"
 serde = { version = "1.0", default-features = false, features = ["derive"] }
-
-
-[package.metadata.embassy]
-build = [
-  { target = "thumbv8m.main-none-eabihf" }
-]

@@ -152,6 +152,12 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
                 debug!("sending: {} buffer: {:?}", encoded.len(), encoded);
                 stream.write_all(&encoded).unwrap();
             }
+            let server_message = ServerMessage::Execute {
+                id: 4,
+                command: Command::Update,
+            };
+            let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();
+            stream.write_all(&encoded).unwrap();
 
             update_info.tick += 1;
         } else {
@@ -162,6 +168,6 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
             let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();
             stream.write_all(&encoded).unwrap();
         }
-        std::thread::sleep(std::time::Duration::from_millis(400));
+        std::thread::sleep(std::time::Duration::from_millis(75));
     }
 }

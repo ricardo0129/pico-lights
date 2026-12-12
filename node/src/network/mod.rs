@@ -18,8 +18,8 @@ use embassy_rp::peripherals::{DMA_CH1, PIN_23, PIN_24, PIN_25, PIN_29, PIO1};
 use embassy_rp::pio::Pio;
 use embedded_io_async::Write;
 use panic_probe as _;
-use postcard::from_bytes;
 use postcard::heapless_v0_9::{heapless::Vec, to_vec};
+use postcard::take_from_bytes;
 use static_cell::StaticCell;
 
 pub struct NetworkInfo<'a> {
@@ -129,22 +129,6 @@ pub struct TcpInfo<'a> {
     pub server_port: u16,
 }
 
-use embedded_io_async::Read;
-use postcard::take_from_bytes;
-
-pub fn read_from_stream(buf: &mut [u8]) -> (usize, Option<ServerMessage>) {
-    info!("before {}", buf.len());
-    let (message, byte_slice): (ServerMessage, &[u8]) = match take_from_bytes(buf) {
-        Ok(v) => v,
-        Err(e) => {
-            info!("{}", buf);
-            return (0, None);
-        }
-    };
-    info!("after {}", buf.len());
-    (buf.len() - byte_slice.len(), Some(message))
-}
-
 #[embassy_executor::task]
 pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) {
     let channel_sender = SHARED_CHANNEL.sender();
@@ -170,13 +154,13 @@ pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) 
             listener.write_all(&encoded).await.unwrap();
 
             loop {
-                info!("Reading");
                 match listener.read(&mut buf[buf_pointer..]).await {
                     Ok(0) => {
                         info!("Disconnected TCP");
                         break;
                     }
                     Ok(n) => {
+                        debug!("read {} bytes from tcp", n);
                         buf_pointer += n;
                     }
                     Err(_) => {
@@ -186,20 +170,20 @@ pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) 
                 let (server_message, left_over_slice): (ServerMessage, &[u8]) =
                     match take_from_bytes(&buf) {
                         Ok(v) => v,
-                        Err(e) => {
+                        Err(_e) => {
                             error!("Partial read");
                             continue;
                         }
                     };
                 let bytes_read = buf.len() - left_over_slice.len();
-                info!("read {} bytes", bytes_read);
+                debug!("consume {} buffer bytes", bytes_read);
                 //TODO make reads more efficient. Currently shifts happen on every read
                 buf.rotate_left(bytes_read);
                 buf_pointer -= bytes_read;
 
                 match server_message {
                     ServerMessage::Execute { id, command } => {
-                        info!("Executing command id: {}", id);
+                        debug!("Executing command id: {}", id);
                         channel_sender.send(command).await;
                     }
                 }
