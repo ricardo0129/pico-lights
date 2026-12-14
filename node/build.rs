@@ -9,12 +9,15 @@ enum Chip {
 
 fn main() {
     // Custom build args
-    let wifi_network = env::var("WIFI_NETWORK").unwrap();
-    let wifi_password = env::var("WIFI_PASSWORD").unwrap();
-    let server_address = env::var("SERVER_ADDRESS").unwrap();
-    println!("cargo:rustc-env=WIFI_NETWORK={}", wifi_network.trim());
-    println!("cargo:rustc-env=WIFI_PASSWORD={}", wifi_password.trim());
-    println!("cargo:rustc-env=SERVER_ADDRESS={}", server_address.trim());
+    if let Ok(wifi_network) = env::var("WIFI_NETWORK") {
+        println!("cargo:rustc-env=WIFI_NETWORK={}", wifi_network.trim());
+    };
+    if let Ok(wifi_password) = env::var("WIFI_PASSWORD") {
+        println!("cargo:rustc-env=WIFI_PASSWORD={}", wifi_password.trim());
+    };
+    if let Ok(server_address) = env::var("SERVER_ADDRESS") {
+        println!("cargo:rustc-env=SERVER_ADDRESS={}", server_address.trim());
+    };
 
     let chip: Chip = if env::var_os("CARGO_FEATURE_RP2040").is_some() {
         Chip::RP2040

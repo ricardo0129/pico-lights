@@ -3,6 +3,7 @@ use crate::network::TcpInfo;
 use core::str::FromStr;
 use defmt::*;
 use defmt_rtt as _;
+use device_buffer::FixedBuffer;
 use device_protocol::{ClientMessage, ServerMessage};
 use embassy_net::Stack;
 use embassy_net::tcp::TcpSocket;
@@ -12,16 +13,17 @@ use panic_probe as _;
 use postcard::heapless_v0_9::{heapless::Vec, to_vec};
 use postcard::take_from_bytes;
 
+const TCP_BUFFER_SIZE: usize = 4096;
 //TODO make payload size dynamic
 const PAYLOAD_SIZE: usize = 32;
 
 #[embassy_executor::task]
 pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) {
     let channel_sender = SHARED_CHANNEL.sender();
-    let mut rx_buffer = [0; 4096];
-    let mut tx_buffer = [0; 4096];
-    let mut buf = [0; PAYLOAD_SIZE];
-    let mut buf_pointer = 0;
+    let mut rx_buffer = [0; TCP_BUFFER_SIZE];
+    let mut tx_buffer = [0; TCP_BUFFER_SIZE];
+
+    let mut fixed_buffer: FixedBuffer<PAYLOAD_SIZE, u8> = FixedBuffer::new();
 
     let mut listener = TcpSocket::new(stack, &mut rx_buffer, &mut tx_buffer);
     let server = IpEndpoint::new(
@@ -40,32 +42,30 @@ pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) 
             listener.write_all(&encoded).await.unwrap();
 
             loop {
-                match listener.read(&mut buf[buf_pointer..]).await {
+                match listener.read(fixed_buffer.write_buffer()).await {
                     Ok(0) => {
                         info!("Disconnected TCP");
                         break;
                     }
                     Ok(n) => {
                         debug!("read {} bytes from tcp", n);
-                        buf_pointer += n;
+                        fixed_buffer.write_offset(n);
                     }
                     Err(_) => {
                         error!("error reading from socket");
                     }
                 };
                 let (server_message, left_over_slice): (ServerMessage, &[u8]) =
-                    match take_from_bytes(&buf) {
+                    match take_from_bytes(fixed_buffer.read_buffer()) {
                         Ok(v) => v,
                         Err(_e) => {
                             error!("Partial read");
                             continue;
                         }
                     };
-                let bytes_read = buf.len() - left_over_slice.len();
+                let bytes_read = fixed_buffer.len() - left_over_slice.len();
                 debug!("consume {} buffer bytes", bytes_read);
-                //TODO make reads more efficient. Currently shifts happen on every read
-                buf.rotate_left(bytes_read);
-                buf_pointer -= bytes_read;
+                fixed_buffer.read_offset(bytes_read);
 
                 match server_message {
                     ServerMessage::Execute { id, command } => {

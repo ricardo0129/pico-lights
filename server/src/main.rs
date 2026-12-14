@@ -1,3 +1,4 @@
+use crate::effects::{Color, UpdateInfo, color_wheel_transform};
 use device_protocol::{ClientMessage, Command, ServerMessage};
 use postcard;
 use postcard::{from_bytes, to_stdvec};
@@ -8,7 +9,6 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::thread;
 use tracing::{debug, error, info};
-
 pub mod effects;
 
 #[derive(Clone)]
@@ -99,8 +99,6 @@ fn home_assistant_handler(mut stream: std::net::TcpStream, server_state: Arc<Mut
     }
 }
 
-use crate::effects::{Color, UpdateInfo, color_wheel_transform};
-
 fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerState>>) {
     info!("Recieved connection");
     let mut buffer: [u8; 64] = [0; 64];
@@ -139,8 +137,7 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
 
             for (i, color) in colors.iter().enumerate() {
                 let server_message = ServerMessage::Execute {
-                    //TODO generate command ids
-                    id: 12,
+                    id: rand::random(),
                     command: Command::SetLed {
                         position: i as u16,
                         r: color.r,
@@ -153,7 +150,7 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
                 stream.write_all(&encoded).unwrap();
             }
             let server_message = ServerMessage::Execute {
-                id: 4,
+                id: rand::random(),
                 command: Command::Update,
             };
             let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();
@@ -162,7 +159,7 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
             update_info.tick += 1;
         } else {
             let server_message = ServerMessage::Execute {
-                id: 1,
+                id: rand::random(),
                 command: Command::TurnOff,
             };
             let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();

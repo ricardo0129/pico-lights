@@ -1,0 +1,8 @@
+[package]
+name = "device-application"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+serde.workspace = true
+postcard = { version = "1", default-features = false }

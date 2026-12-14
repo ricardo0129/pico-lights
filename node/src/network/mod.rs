@@ -1,3 +1,4 @@
+pub mod protocol;
 pub mod tasks;
 use crate::Irqs;
 use cyw43::{JoinOptions, aligned_bytes};
