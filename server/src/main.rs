@@ -101,6 +101,7 @@ fn home_assistant_handler(mut stream: std::net::TcpStream, server_state: Arc<Mut
 
 fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerState>>) {
     info!("Recieved connection");
+    //TODO abstract message decoding to actually read more than once from client
     let mut buffer: [u8; 64] = [0; 64];
     stream.read(&mut buffer).unwrap();
     let trimmed = match buffer.iter().rposition(|&x| x != 0) {
@@ -126,7 +127,7 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
             info!("is on");
             // TODO update only on state change on -> off or device connection update
             let server_message = ServerMessage::Execute {
-                id: 11,
+                id: rand::random(),
                 command: Command::TurnOn,
             };
             let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();
@@ -156,7 +157,7 @@ fn node_handler(mut stream: std::net::TcpStream, server_state: Arc<Mutex<ServerS
             let encoded: Vec<u8> = to_stdvec(&server_message).unwrap();
             stream.write_all(&encoded).unwrap();
 
-            update_info.tick += 1;
+            update_info.tick = update_info.tick.wrapping_add(1);
         } else {
             let server_message = ServerMessage::Execute {
                 id: rand::random(),

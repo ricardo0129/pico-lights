@@ -433,6 +433,11 @@ dependencies = [
 name = "device-application"
 version = "0.1.0"
 dependencies = [
+ "device-buffer",
+ "device-protocol",
+ "embedded-io-async 0.7.0",
+ "heapless 0.9.4",
+ "log",
  "postcard",
  "serde",
 ]
@@ -1193,6 +1198,7 @@ dependencies = [
  "cyw43-pio",
  "defmt 1.2.0",
  "defmt-rtt",
+ "device-application",
  "device-buffer",
  "device-protocol",
  "embassy-embedded-hal",
