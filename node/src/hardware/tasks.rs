@@ -35,6 +35,7 @@ pub async fn led_task(led_hardware: LedHardware<'static>) {
 
     loop {
         let command = receiver.receive().await;
+        debug!("Command received");
         match command {
             Command::TurnOn => {
                 info!("Turning on lights");

@@ -16,7 +16,7 @@ impl ServerState {
     pub fn new() -> Self {
         Self {
             version: 0,
-            is_on: false,
+            is_on: true,
         }
     }
 }
@@ -41,7 +41,9 @@ pub fn server_protocol<T: Read + Write>(mut byte_stream: T, server_state: Arc<Mu
         connection_state = match connection_state {
             ConnectionState::Connected => {
                 let mut buffer: [u8; 64] = [0; 64];
-                byte_stream.read(&mut buffer).unwrap();
+                debug!("Waiting for client response");
+                let bytes_read = byte_stream.read(&mut buffer).unwrap();
+                debug!("Read {:?}", &buffer[..bytes_read]);
                 let trimmed = match buffer.iter().rposition(|&x| x != 0) {
                     Some(i) => &buffer[..=i],
                     None => &[],

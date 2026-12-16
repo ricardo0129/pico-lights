@@ -3,15 +3,17 @@
 extern crate serde;
 use serde::{Deserialize, Serialize};
 
+type MessageId = u32;
+
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub enum ClientMessage {
     Connected { led_count: u32 },
-    CommandResponse { id: u32, success: bool },
+    CommandResponse { id: MessageId, success: bool },
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub enum ServerMessage {
-    Execute { id: u32, command: Command },
+    Execute { id: MessageId, command: Command },
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]

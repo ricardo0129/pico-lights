@@ -11,27 +11,24 @@ use embassy_sync::blocking_mutex::raw::RawMutex;
 use embassy_sync::channel::Sender;
 use panic_probe as _;
 use protocol::Command;
-use stream_helpers::ByteBuffer;
+use stream_helpers::Connection;
 
 const TCP_BUFFER_SIZE: usize = 4096;
-//TODO make payload size dynamic
-const PAYLOAD_SIZE: usize = 32;
 
 pub struct EmbassyCommandSink<'a, M: RawMutex, const N: usize>(pub Sender<'a, M, Command, N>);
 
 impl<M: RawMutex, const N: usize> CommandSink for EmbassyCommandSink<'_, M, N> {
-    fn send(&mut self, command: Command) -> impl Future<Output = ()> {
+    fn send(&self, command: Command) -> impl Future<Output = ()> {
         self.0.send(command)
     }
 }
 
 #[embassy_executor::task]
 pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) {
+    info!("Starting tcp client task");
     let channel_sender = EmbassyCommandSink(SHARED_CHANNEL.sender());
     let mut rx_buffer = [0; TCP_BUFFER_SIZE];
     let mut tx_buffer = [0; TCP_BUFFER_SIZE];
-
-    let fixed_buffer: ByteBuffer<PAYLOAD_SIZE> = ByteBuffer::new();
 
     let mut listener = TcpSocket::new(stack, &mut rx_buffer, &mut tx_buffer);
     let server = IpEndpoint::new(
@@ -44,7 +41,8 @@ pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) 
                 "Listening on TCP: {}:{}",
                 tcp_info.server_address, tcp_info.server_port
             );
-            client_protocol(fixed_buffer, listener, channel_sender).await;
+            let connection: Connection<4096, _> = Connection::new(listener);
+            client_protocol(connection, channel_sender).await;
         }
         Err(e) => {
             warn!("accept error: {:?}", e);
