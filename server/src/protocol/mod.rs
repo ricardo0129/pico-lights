@@ -1,6 +1,6 @@
 use crate::effects::{Color, UpdateInfo, color_wheel_transform};
-use device_protocol::{ClientMessage, Command, ServerMessage};
 use postcard::{from_bytes, to_stdvec};
+use protocol::{ClientMessage, Command, ServerMessage};
 use std::io::{Read, Write};
 use std::sync::{Arc, Mutex};
 use tracing::{debug, info};

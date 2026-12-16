@@ -8,7 +8,6 @@ use crate::hardware::{LedHardware, tasks::led_task};
 use crate::network::{NetworkHardware, NetworkInfo, TcpInfo};
 use defmt::*;
 use defmt_rtt as _;
-use device_protocol::Command;
 use embassy_executor::Spawner;
 use embassy_rp::peripherals::{DMA_CH0, DMA_CH1, PIO0, PIO1};
 use embassy_rp::pio::InterruptHandler;
@@ -16,6 +15,7 @@ use embassy_rp::{bind_interrupts, dma};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 use panic_probe as _;
+use protocol::Command;
 
 bind_interrupts!(struct Irqs {
     PIO0_IRQ_0 => InterruptHandler<PIO0>;

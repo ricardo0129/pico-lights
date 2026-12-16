@@ -9,9 +9,9 @@ rp2040 = ["embassy-rp/rp2040"]
 rp2350 = ["embassy-rp/rp235xa"]
 
 [dependencies]
-device-protocol = { path = "../crates/protocol" }
-device-buffer = { path = "../crates/buffer" }
-device-application = { path = "../crates/application" }
+protocol = { path = "../crates/protocol" }
+stream-helpers = { path = "../crates/stream-helpers" }
+application = { path = "../crates/application" }
 heapless = "0.9"
 postcard = { version = "1.0", features = ["heapless-v0_9"] }
 serde = { version = "1.0", default-features = false, features = ["derive"] }

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
-device-protocol = { path = "../crates/protocol" }
+protocol = { path = "../crates/protocol" }
 postcard = { version = "*", features = ["use-std"] }
 serde = { version = "*", features = ["derive"] }
 serde_json = "*"

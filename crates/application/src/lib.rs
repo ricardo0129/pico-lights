@@ -1,12 +1,12 @@
 #![no_std]
 use core::future::Future;
-use device_buffer::ByteBuffer;
-use device_protocol::{ClientMessage, Command, ServerMessage};
 use embedded_io_async::{Read, Write};
 use log::{debug, error, info};
 use postcard::heapless_v0_9::{heapless::Vec, to_vec};
 use postcard::take_from_bytes;
+use protocol::{ClientMessage, Command, ServerMessage};
 use serde::de::DeserializeOwned;
+use stream_helpers::ByteBuffer;
 
 enum State {
     Connected,

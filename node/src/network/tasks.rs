@@ -1,17 +1,17 @@
 use crate::SHARED_CHANNEL;
 use crate::network::TcpInfo;
+use application::{CommandSink, client_protocol};
 use core::str::FromStr;
 use defmt::*;
 use defmt_rtt as _;
-use device_application::{CommandSink, client_protocol};
-use device_buffer::ByteBuffer;
-use device_protocol::Command;
 use embassy_net::Stack;
 use embassy_net::tcp::TcpSocket;
 use embassy_net::{IpAddress, IpEndpoint};
 use embassy_sync::blocking_mutex::raw::RawMutex;
 use embassy_sync::channel::Sender;
 use panic_probe as _;
+use protocol::Command;
+use stream_helpers::ByteBuffer;
 
 const TCP_BUFFER_SIZE: usize = 4096;
 //TODO make payload size dynamic

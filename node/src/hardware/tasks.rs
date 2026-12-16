@@ -2,9 +2,9 @@ use crate::Irqs;
 use crate::SHARED_CHANNEL;
 use crate::hardware::{LedHardware, LedStrand, Ws2812Wrapper};
 use defmt::*;
-use device_protocol::Command;
 use embassy_rp::pio::Pio;
 use embassy_rp::pio_programs::ws2812::{PioWs2812, PioWs2812Program};
+use protocol::Command;
 use smart_leds::RGB8;
 
 #[embassy_executor::task]

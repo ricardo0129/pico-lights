@@ -1,12 +1,12 @@
 [package]
-name = "device-application"
+name = "application"
 version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
 log = { version = "*", default-features = false }
-device-protocol = { path = "../protocol" }
-device-buffer = { path = "../buffer" }
+protocol = { path = "../protocol" }
+stream-helpers = { path = "../stream-helpers" }
 serde.workspace = true
 embedded-io-async = { version = "0.7.0" }
 heapless = "0.9"
