@@ -11,3 +11,4 @@ serde_json = "*"
 rand = "*"
 tracing = "*"
 tracing-subscriber = { version = "*", features = ["env-filter"] }
+uuid = { version = "*", features = ["v4"] }

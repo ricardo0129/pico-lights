@@ -2,7 +2,7 @@ pub struct UpdateInfo {
     pub tick: u16,
 }
 
-#[derive(Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Color {
     pub r: u8,
     pub g: u8,
@@ -47,4 +47,17 @@ pub fn color_wheel_transform(colors: &mut Vec<Color>, update_info: &UpdateInfo) 
         .iter_mut()
         .enumerate()
         .for_each(|(i, color)| *color = wheel(((i as u16 + update_info.tick) % 256) as u8));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_color_wheel_transform() {
+        let mut test_colors: Vec<Color> = vec![Color::default()];
+        let update_info = UpdateInfo { tick: 0 };
+        color_wheel_transform(&mut test_colors, &update_info);
+        assert_ne!(test_colors, vec![Color::default()]);
+    }
 }

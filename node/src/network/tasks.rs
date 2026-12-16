@@ -3,7 +3,7 @@ use crate::network::TcpInfo;
 use core::str::FromStr;
 use defmt::*;
 use defmt_rtt as _;
-use device_application::{CommandSink, protocol_loop};
+use device_application::{CommandSink, client_protocol};
 use device_buffer::ByteBuffer;
 use device_protocol::Command;
 use embassy_net::Stack;
@@ -44,7 +44,7 @@ pub async fn tcp_client_task(stack: Stack<'static>, tcp_info: TcpInfo<'static>) 
                 "Listening on TCP: {}:{}",
                 tcp_info.server_address, tcp_info.server_port
             );
-            protocol_loop(fixed_buffer, listener, channel_sender).await;
+            client_protocol(fixed_buffer, listener, channel_sender).await;
         }
         Err(e) => {
             warn!("accept error: {:?}", e);

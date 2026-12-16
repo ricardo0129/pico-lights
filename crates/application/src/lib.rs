@@ -38,8 +38,7 @@ pub trait CommandSink {
     fn send(&mut self, command: Command) -> impl Future<Output = ()>;
 }
 
-// TODO better name
-pub async fn protocol_loop<const N: usize, T: Read + Write, S: CommandSink>(
+pub async fn client_protocol<const N: usize, T: Read + Write, S: CommandSink>(
     mut byte_buffer: ByteBuffer<N>,
     mut byte_stream: T,
     mut channel: S,
