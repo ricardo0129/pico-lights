@@ -3,7 +3,7 @@ use core::future::Future;
 use defmt::{debug, info};
 use embedded_io_async::{Read, Write};
 use protocol::{ClientMessage, Command, ServerMessage};
-use stream_helpers::Connection;
+use stream_helpers::connection::Connection;
 
 enum State {
     Connected,

@@ -11,7 +11,7 @@ use embassy_sync::blocking_mutex::raw::RawMutex;
 use embassy_sync::channel::Sender;
 use panic_probe as _;
 use protocol::Command;
-use stream_helpers::Connection;
+use stream_helpers::connection::Connection;
 
 const TCP_BUFFER_SIZE: usize = 4096;
 
